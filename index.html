@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signature Manager - NewMail AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3B82F6;
+            --primary-dark: #2563EB;
+            --bg: #0a0e27;
+            --surface: #141b38;
+            --border: #1e2847;
+            --text: #ffffff;
+            --text-muted: #94a3b8;
+            --gradient-from: #06b6d4;
+            --gradient-to: #a855f7;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+        }
+
+        .brand-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .lang-toggle {
+            display: flex;
+            gap: 0.5rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.25rem;
+        }
+
+        .lang-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .lang-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .lang-btn:hover:not(.active) {
+            color: var(--text);
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--gradient-from), var(--gradient-to));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.125rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.5rem;
+            animation: fadeInUp 0.6s ease-out 0.3s both;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 1rem 2rem;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .tab-btn:hover:not(.active) {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.6s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.4s; }
+        .card:nth-child(2) { animation-delay: 0.5s; }
+        .card:nth-child(3) { animation-delay: 0.6s; }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .step-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .instruction {
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+            font-size: 0.9375rem;
+            line-height: 1.6;
+        }
+
+        .instruction-list {
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+            font-size: 0.9375rem;
+            line-height: 1.8;
+            padding-left: 1.5rem;
+        }
+
+        .instruction-list li {
+            margin-bottom: 0.5rem;
+        }
+
+        #pasteArea {
+            width: 100%;
+            min-height: 200px;
+            padding: 1.25rem;
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.9375rem;
+            line-height: 1.6;
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.02);
+            transition: all 0.2s ease;
+            cursor: text;
+            overflow-y: auto;
+        }
+
+        #pasteArea:empty:before {
+            content: attr(data-placeholder);
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        #pasteArea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.05);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        button.btn-primary {
+            padding: 0.875rem 1.75rem;
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+            width: 100%;
+            margin-top: 1.5rem;
+        }
+
+        button.btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(59, 130, 246, 0.4);
+        }
+
+        button.btn-primary:active {
+            transform: translateY(0);
+        }
+
+        button.btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message {
+            display: none;
+            padding: 1rem 1.25rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 10px;
+            color: #10b981;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-top: 1rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .success-message.show {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .gif-container {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .gif-container img {
+            width: 100%;
+            max-width: 600px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            animation: fadeIn 1s ease-out 0.8s both;
+        }
+
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 640px) {
+            h1 { font-size: 2rem; }
+            .card { padding: 1.5rem; }
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            .tab-btn {
+                padding: 0.875rem 1.5rem;
+                font-size: 0.9375rem;
+            }
+        }
+
+        #htmlOutput {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-section">
+                <img src="https://framerusercontent.com/images/yW0WI46sLBxLBYNVpn3ePo3Ng2k.png?width=193&height=188" alt="NewMail AI" class="logo">
+                <span class="brand-name">NewMail AI</span>
+            </div>
+            <div class="lang-toggle">
+                <button class="lang-btn active" data-lang="en">EN</button>
+                <button class="lang-btn" data-lang="fr">FR</button>
+            </div>
+        </header>
+
+        <div class="hero">
+            <h1 data-i18n="title">Signature Manager</h1>
+            <p class="subtitle" data-i18n="subtitle">Manage your email signature for NewMail's AI drafts</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="outlook">
+                <span data-i18n="tab-outlook">Outlook</span>
+            </button>
+            <button class="tab-btn" data-tab="gmail">
+                <span data-i18n="tab-gmail">Gmail</span>
+            </button>
+        </div>
+
+        <main>
+            <!-- Outlook Tab -->
+            <div class="tab-content active" id="outlook-content">
+                <div class="card">
+                    <div class="step-header">
+                        <div class="step-number">1</div>
+                        <h2 data-i18n="outlook-step1-title">Get Your Signature</h2>
+                    </div>
+                    <p class="instruction" data-i18n="outlook-step1-desc">Go to Outlook > Settings > Signature. Select and copy the signature</p>
+                    <div class="gif-container">
+                        <!-- REPLACE WITH YOUR OUTLOOK COPY GIF URL -->
+                        <img src="GIF_OUTLOOK_COPY_URL_HERE" alt="How to copy signature from Outlook">
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="step-header">
+                        <div class="step-number">2</div>
+                        <h2 data-i18n="outlook-step2-title">Paste Your Signature Here</h2>
+                    </div>
+                    <p class="instruction" data-i18n="outlook-step2-desc">Paste your signature below and we'll convert it for NewMail</p>
+                    <div id="pasteArea" contenteditable="true" data-placeholder="Paste your Outlook signature here..."></div>
+                    <textarea id="htmlOutput" readonly style="display: none;"></textarea>
+                    <button class="btn-primary" id="copyBtn" disabled>
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                        <span data-i18n="copy-btn">Copy NewMail Signature</span>
+                    </button>
+                    <div id="successMessage" class="success-message">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                        </svg>
+                        <span data-i18n="success">Copied! Now paste it into NewMail</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="step-header">
+                        <div class="step-number">3</div>
+                        <h2 data-i18n="outlook-step3-title">Paste in Your NewMail Profile</h2>
+                    </div>
+                    <p class="instruction" data-i18n="outlook-step3-desc">Open your NewMail profile and paste the signature in the signature field</p>
+                    <div class="gif-container">
+                        <!-- REPLACE WITH YOUR NEWMAIL PASTE GIF URL -->
+                        <img src="GIF_NEWMAIL_PASTE_URL_HERE" alt="How to paste signature in NewMail">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gmail Tab -->
+            <div class="tab-content" id="gmail-content">
+                <div class="card">
+                    <div class="step-header">
+                        <div class="step-number">1</div>
+                        <h2 data-i18n="gmail-step1-title">Configure Your Gmail Signature</h2>
+                    </div>
+                    <p class="instruction" data-i18n="gmail-step1-desc">Follow these steps to sync your signature with NewMail:</p>
+                    <ol class="instruction-list" data-i18n="gmail-steps">
+                        <li>Go to Gmail > Settings > See all settings</li>
+                        <li>Click on the "General" tab</li>
+                        <li>Scroll to "Signature" section</li>
+                        <li>Select your preferred signature (should already be in Gmail)</li>
+                        <li>Check "Insert this signature before quoted text in replies"</li>
+                        <li>Save changes</li>
+                        <li>Test with a Smart Reply to verify</li>
+                    </ol>
+                    <div class="gif-container">
+                        <!-- REPLACE WITH YOUR GMAIL CONFIG GIF URL -->
+                        <img src="GIF_GMAIL_CONFIG_URL_HERE" alt="How to configure Gmail signature">
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="step-header">
+                        <div class="step-number">2</div>
+                        <h2 data-i18n="gmail-step2-title">Important Note</h2>
+                    </div>
+                    <p class="instruction" data-i18n="gmail-step2-desc">If your signature appears stretched in the draft (like a landscape image), don't worry — it displays correctly once the email is sent. You can test with a colleague to confirm.</p>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p data-i18n="footer">Built for <a href="https://newmail.ai" target="_blank">NewMail AI</a> users</p>
+        </footer>
+    </div>
+
+    <script>
+        // Translations
+        const translations = {
+            en: {
+                'title': 'Signature Manager',
+                'subtitle': "Manage your email signature for NewMail's AI drafts",
+                'tab-outlook': 'Outlook',
+                'tab-gmail': 'Gmail',
+                'outlook-step1-title': 'Get Your Signature',
+                'outlook-step1-desc': 'Go to Outlook > Settings > Signature. Select and copy the signature',
+                'outlook-step2-title': 'Paste Your Signature Here',
+                'outlook-step2-desc': "Paste your signature below and we'll convert it for NewMail",
+                'outlook-step3-title': 'Paste in Your NewMail Profile',
+                'outlook-step3-desc': 'Open your NewMail profile and paste the signature in the signature field',
+                'gmail-step1-title': 'Configure Your Gmail Signature',
+                'gmail-step1-desc': 'Follow these steps to sync your signature with NewMail:',
+                'gmail-step2-title': 'Important Note',
+                'gmail-step2-desc': "If your signature image appears as a small grey landscape icon in the draft (Gmail's placeholder for images not yet loaded), don't worry — the signature displays correctly once the email is sent. You can test with a colleague to confirm.",
+                'copy-btn': 'Copy NewMail Signature',
+                'success': 'Copied! Now paste it into NewMail',
+                'footer': 'Built for <a href="https://newmail.ai" target="_blank">NewMail AI</a> users'
+            },
+            fr: {
+                'title': 'Gestionnaire de Signature',
+                'subtitle': "Gérez votre signature email pour les brouillons IA de NewMail",
+                'tab-outlook': 'Outlook',
+                'tab-gmail': 'Gmail',
+                'outlook-step1-title': 'Obtenez Votre Signature',
+                'outlook-step1-desc': 'Allez dans Outlook > Paramètres > Signature. Sélectionnez et copiez la signature',
+                'outlook-step2-title': 'Collez Votre Signature Ici',
+                'outlook-step2-desc': 'Collez votre signature ci-dessous et nous la convertirons pour NewMail',
+                'outlook-step3-title': 'Collez dans Votre Profil NewMail',
+                'outlook-step3-desc': 'Ouvrez votre profil NewMail et collez la signature dans le champ signature',
+                'gmail-step1-title': 'Configurez Votre Signature Gmail',
+                'gmail-step1-desc': 'Suivez ces étapes pour synchroniser votre signature avec NewMail :',
+                'gmail-step2-title': 'Note Importante',
+                'gmail-step2-desc': "Si l'image de votre signature apparaît comme une petite icône paysage grise dans le brouillon (l'icône de Gmail pour les images non chargées), pas d'inquiétude — la signature s'affiche correctement une fois l'email envoyé. Vous pouvez faire le test avec un collègue.",
+                'copy-btn': 'Copier la Signature NewMail',
+                'success': 'Copié ! Collez-le maintenant dans NewMail',
+                'footer': 'Créé pour les utilisateurs de <a href="https://newmail.ai" target="_blank">NewMail AI</a>'
+            }
+        };
+
+        // Gmail steps translations (separate because they're in a list)
+        const gmailSteps = {
+            en: [
+                'Go to Gmail > Settings > See all settings',
+                'Click on the "General" tab',
+                'Scroll to "Signature" section',
+                'Select your preferred signature (should already be in Gmail)',
+                'Check "Insert this signature before quoted text in replies"',
+                'Save changes',
+                'Test with a Smart Reply to verify'
+            ],
+            fr: [
+                'Allez dans Gmail > Paramètres > Tous les paramètres',
+                'Cliquez sur l\'onglet "Général"',
+                'Faites défiler jusqu\'à la section "Signature"',
+                'Sélectionnez votre signature préférée (devrait déjà être dans Gmail)',
+                'Cochez "Insérer cette signature avant le texte cité dans les réponses"',
+                'Enregistrez les modifications',
+                'Testez avec un Smart Reply pour vérifier'
+            ]
+        };
+
+        // Auto-detect browser language
+        let currentLang = navigator.language.startsWith('fr') ? 'fr' : 'en';
+
+        // Apply translations
+        function applyTranslations(lang) {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (key === 'gmail-steps') {
+                    // Handle Gmail steps list
+                    const listItems = gmailSteps[lang];
+                    el.innerHTML = listItems.map(step => `<li>${step}</li>`).join('');
+                } else if (translations[lang][key]) {
+                    if (key === 'footer') {
+                        el.innerHTML = translations[lang][key];
+                    } else {
+                        el.textContent = translations[lang][key];
+                    }
+                }
+            });
+            
+            // Update placeholder
+            const pasteArea = document.getElementById('pasteArea');
+            pasteArea.setAttribute('data-placeholder', 
+                lang === 'fr' ? 'Collez votre signature Outlook ici...' : 'Paste your Outlook signature here...'
+            );
+        }
+
+        // Language toggle
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const lang = btn.getAttribute('data-lang');
+                currentLang = lang;
+                
+                document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                applyTranslations(lang);
+            });
+        });
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.getAttribute('data-tab');
+                
+                // Update active tab button
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Show correct content
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(`${tab}-content`).classList.add('active');
+            });
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                if (btn.getAttribute('data-lang') === currentLang) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            applyTranslations(currentLang);
+        });
+
+        // Sanitize HTML to remove dangerous content
+        function sanitizeHTML(html) {
+            // Create temporary container
+            const temp = document.createElement('div');
+            temp.innerHTML = html;
+            
+            // Whitelist of safe tags
+            const allowedTags = [
+                'A', 'ABBR', 'B', 'BR', 'CAPTION', 'CODE', 'DIV', 'EM', 'FONT',
+                'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'HR', 'I', 'IMG', 'LI', 'OL',
+                'P', 'PRE', 'SMALL', 'SPAN', 'STRONG', 'SUB', 'SUP', 'TABLE',
+                'TBODY', 'TD', 'TFOOT', 'TH', 'THEAD', 'TR', 'U', 'UL'
+            ];
+            
+            // Whitelist of safe attributes
+            const allowedAttrs = {
+                'A': ['href', 'title', 'target'],
+                'IMG': ['src', 'alt', 'width', 'height', 'title'],
+                'FONT': ['color', 'face', 'size'],
+                'SPAN': ['style'],
+                'DIV': ['style'],
+                'P': ['style'],
+                'TD': ['colspan', 'rowspan', 'style'],
+                'TH': ['colspan', 'rowspan', 'style'],
+                'TABLE': ['border', 'cellpadding', 'cellspacing', 'width', 'style']
+            };
+            
+            // Recursively sanitize nodes
+            function sanitizeNode(node) {
+                // Remove script tags and their content
+                if (node.tagName === 'SCRIPT') {
+                    node.remove();
+                    return;
+                }
+                
+                // Remove dangerous tags
+                if (!allowedTags.includes(node.tagName)) {
+                    // Keep text content but remove the tag
+                    const textNode = document.createTextNode(node.textContent);
+                    node.parentNode.replaceChild(textNode, node);
+                    return;
+                }
+                
+                // Remove event handlers and dangerous attributes
+                const attrs = Array.from(node.attributes || []);
+                attrs.forEach(attr => {
+                    const attrName = attr.name.toLowerCase();
+                    
+                    // Remove all event handlers
+                    if (attrName.startsWith('on')) {
+                        node.removeAttribute(attr.name);
+                        return;
+                    }
+                    
+                    // Check if attribute is allowed for this tag
+                    const allowed = allowedAttrs[node.tagName];
+                    if (!allowed || !allowed.includes(attrName)) {
+                        node.removeAttribute(attr.name);
+                        return;
+                    }
+                    
+                    // Sanitize href and src to prevent javascript: URLs
+                    if (attrName === 'href' || attrName === 'src') {
+                        const value = attr.value.toLowerCase().trim();
+                        if (value.startsWith('javascript:') || value.startsWith('data:text/html')) {
+                            node.removeAttribute(attr.name);
+                            return;
+                        }
+                    }
+                    
+                    // Sanitize style attribute to remove dangerous CSS
+                    if (attrName === 'style') {
+                        const value = attr.value.toLowerCase();
+                        // Remove dangerous CSS functions
+                        if (value.includes('expression(') || 
+                            value.includes('javascript:') || 
+                            value.includes('import') ||
+                            value.includes('behavior:')) {
+                            node.removeAttribute(attr.name);
+                            return;
+                        }
+                    }
+                });
+                
+                // Recursively sanitize children
+                Array.from(node.children).forEach(child => sanitizeNode(child));
+            }
+            
+            // Sanitize all elements
+            Array.from(temp.children).forEach(child => sanitizeNode(child));
+            
+            return temp.innerHTML;
+        }
+        
+        // Minify HTML
+        function minifyHTML(html) {
+            return html
+                .replace(/\n\s*\n/g, '\n')
+                .replace(/>\s+</g, '><')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+        }
+
+        // Auto-convert on paste/input
+        const pasteArea = document.getElementById('pasteArea');
+        const htmlOutput = document.getElementById('htmlOutput');
+        const copyBtn = document.getElementById('copyBtn');
+        const successMessage = document.getElementById('successMessage');
+
+        pasteArea.addEventListener('input', () => {
+            if (pasteArea.innerHTML.trim()) {
+                // Sanitize first to remove dangerous content
+                const sanitized = sanitizeHTML(pasteArea.innerHTML);
+                // Then minify for clean output
+                const html = minifyHTML(sanitized);
+                htmlOutput.value = html;
+                copyBtn.disabled = false;
+                successMessage.classList.remove('show');
+            } else {
+                htmlOutput.value = '';
+                copyBtn.disabled = true;
+            }
+        });
+
+        // Copy to clipboard
+        copyBtn.addEventListener('click', () => {
+            if (!htmlOutput.value.trim()) return;
+            
+            // Create temporary textarea to copy from
+            const temp = document.createElement('textarea');
+            temp.value = htmlOutput.value;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            
+            successMessage.classList.add('show');
+            
+            setTimeout(() => {
+                successMessage.classList.remove('show');
+            }, 3000);
+        });
+
+        // Auto-focus paste area when Outlook tab is active
+        window.addEventListener('load', () => {
+            if (document.getElementById('outlook-content').classList.contains('active')) {
+                pasteArea.focus();
+            }
+        });
+    </script>
+</body>
+</html>
