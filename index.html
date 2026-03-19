@@ -119,6 +119,67 @@
             margin: 0 auto;
         }
 
+        .info-badges {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .converted-indicator {
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #10b981;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .converted-indicator.show {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .paste-area-wrapper {
+            position: relative;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--primary);
+        }
+
         .tabs {
             display: flex;
             gap: 0.5rem;
@@ -234,54 +295,50 @@
             line-height: 1.6;
             color: var(--text);
             background: rgba(255, 255, 255, 0.02);
-            transition: all 0.2s ease;
-            cursor: text;
+            resize: vertical;
+            transition: all 0.2s;
             overflow-y: auto;
-        }
-
-        #pasteArea:empty:before {
-            content: attr(data-placeholder);
-            color: var(--text-muted);
-            font-style: italic;
         }
 
         #pasteArea:focus {
             outline: none;
             border-color: var(--primary);
-            background: rgba(59, 130, 246, 0.05);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            background: rgba(255, 255, 255, 0.04);
         }
 
-        button.btn-primary {
-            padding: 0.875rem 1.75rem;
+        #pasteArea:empty:before {
+            content: attr(data-placeholder);
+            color: var(--text-muted);
+            opacity: 0.5;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.875rem 2rem;
             border: none;
             border-radius: 10px;
             font-family: inherit;
-            font-size: 0.9375rem;
+            font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-primary {
             background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             color: white;
             box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-            width: 100%;
-            margin-top: 1.5rem;
         }
 
-        button.btn-primary:hover:not(:disabled) {
+        .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 16px rgba(59, 130, 246, 0.4);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
         }
 
-        button.btn-primary:active {
-            transform: translateY(0);
-        }
-
-        button.btn-primary:disabled {
+        .btn-primary:disabled {
             opacity: 0.5;
             cursor: not-allowed;
             transform: none;
@@ -289,53 +346,53 @@
 
         .success-message {
             display: none;
-            padding: 1rem 1.25rem;
             background: rgba(16, 185, 129, 0.1);
             border: 1px solid rgba(16, 185, 129, 0.3);
-            border-radius: 10px;
             color: #10b981;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
             font-size: 0.875rem;
             font-weight: 500;
-            margin-top: 1rem;
-            animation: slideIn 0.3s ease-out;
         }
 
         .success-message.show {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
+            display: block;
+            animation: fadeIn 0.3s ease-out;
         }
 
-        .gif-container {
-            text-align: center;
-            margin-top: 1.5rem;
-        }
-
-        .gif-container img {
-            width: 100%;
-            max-width: 600px;
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
             border-radius: 12px;
-            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
         }
 
-        footer {
-            text-align: center;
-            margin-top: 3rem;
-            padding-top: 2rem;
-            border-top: 1px solid var(--border);
-            color: var(--text-muted);
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .important-note {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: #fbbf24;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
             font-size: 0.875rem;
-            animation: fadeIn 1s ease-out 0.8s both;
+            line-height: 1.6;
         }
 
-        footer a {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-        footer a:hover {
-            text-decoration: underline;
+        .important-note strong {
+            color: #fcd34d;
+            font-weight: 600;
         }
 
         @keyframes fadeIn {
@@ -353,216 +410,179 @@
                 transform: translateY(0);
             }
         }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateX(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        @media (max-width: 640px) {
-            h1 { font-size: 2rem; }
-            .card { padding: 1.5rem; }
-            header {
-                flex-direction: column;
-                gap: 1rem;
-                align-items: flex-start;
-            }
-            .tab-btn {
-                padding: 0.875rem 1.5rem;
-                font-size: 0.9375rem;
-            }
-        }
-
-        #htmlOutput {
-            display: none;
-        }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
             <div class="logo-section">
-                <img src="https://framerusercontent.com/images/yW0WI46sLBxLBYNVpn3ePo3Ng2k.png?width=193&height=188" alt="NewMail AI" class="logo">
+                <img src="https://framerusercontent.com/images/yW0WI46sLBxLBYNVpn3ePo3Ng2k.png?width=193&height=188" alt="NewMail Logo" class="logo">
                 <span class="brand-name">NewMail AI</span>
             </div>
             <div class="lang-toggle">
-                <button class="lang-btn active" data-lang="en">EN</button>
+                <button class="lang-btn" data-lang="en">EN</button>
                 <button class="lang-btn" data-lang="fr">FR</button>
             </div>
         </header>
 
         <div class="hero">
             <h1 data-i18n="title">Signature Manager</h1>
-            <p class="subtitle" data-i18n="subtitle">Manage your email signature for NewMail's AI drafts</p>
+            <p class="subtitle" data-i18n="subtitle">Easy, private, and secure tools to ensure all your communications are branded and beautiful</p>
+            <div class="info-badges">
+                <span class="badge" data-i18n="privacy-badge">🔒 All data stays local, nothing is saved</span>
+                <span class="badge" data-i18n="desktop-badge">💻 Best experience on desktop</span>
+            </div>
         </div>
 
         <div class="tabs">
-            <button class="tab-btn active" data-tab="outlook">
-                <span data-i18n="tab-outlook">Outlook</span>
-            </button>
-            <button class="tab-btn" data-tab="gmail">
-                <span data-i18n="tab-gmail">Gmail</span>
-            </button>
+            <button class="tab-btn active" data-tab="outlook" data-i18n="tab-outlook">Outlook Signature Converter</button>
+            <button class="tab-btn" data-tab="gmail" data-i18n="tab-gmail">Gmail Sync Configuration</button>
         </div>
 
-        <main>
-            <!-- Outlook Tab -->
-            <div class="tab-content active" id="outlook-content">
-                <div class="card">
-                    <div class="step-header">
-                        <div class="step-number">1</div>
-                        <h2 data-i18n="outlook-step1-title">Get Your Signature</h2>
-                    </div>
-                    <p class="instruction" data-i18n="outlook-step1-desc">Go to Outlook > Settings > Signature. Select and copy the signature</p>
-                    <div class="gif-container">
-                        <iframe src="https://www.tella.tv/video/vid_cmmxf3g5j006t04l5bn1f5fh3/embed?b=0&title=1&a=1&loop=1&t=0&muted=0&wt=0&o=1" 
-                                width="100%" 
-                                height="450" 
-                                frameborder="0" 
-                                allowfullscreen
-                                style="border-radius: 12px; border: 1px solid var(--border);">
-                        </iframe>
-                    </div>
+        <!-- Outlook Tab -->
+        <div id="outlook-content" class="tab-content active">
+            <div class="card">
+                <div class="video-wrapper">
+                    <iframe src="https://www.tella.tv/video/vid_cmmxf3g5j006t04l5bn1f5fh3/embed" allowfullscreen></iframe>
                 </div>
+                <div class="step-header">
+                    <div class="step-number">1</div>
+                    <h2 data-i18n="step1-title">Get Your Outlook Signature</h2>
+                </div>
+                <p class="instruction" data-i18n="step1-instruction">In Outlook, go to your signature settings, select all the signature content including images and links, and copy it (Control + C on Windows, Command + C on Mac).</p>
+            </div>
 
-                <div class="card">
-                    <div class="step-header">
-                        <div class="step-number">2</div>
-                        <h2 data-i18n="outlook-step2-title">Paste Your Signature Here</h2>
+            <div class="card">
+                <div class="step-header">
+                    <div class="step-number">2</div>
+                    <h2 data-i18n="step2-title">Paste, Convert & Copy</h2>
+                </div>
+                <p class="instruction" data-i18n="step2-instruction">Paste your signature below. It will be automatically converted to clean, secure HTML ready to use in NewMail.</p>
+                
+                <div class="paste-area-wrapper">
+                    <div contenteditable="true" 
+                         id="pasteArea" 
+                         data-placeholder="Paste your Outlook signature here...">
                     </div>
-                    <p class="instruction" data-i18n="outlook-step2-desc">Paste your signature below and we'll convert it for NewMail</p>
-                    <div id="pasteArea" contenteditable="true" data-placeholder="Paste your Outlook signature here..."></div>
-                    <textarea id="htmlOutput" readonly style="display: none;"></textarea>
-                    <button class="btn-primary" id="copyBtn" disabled>
-                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                        </svg>
-                        <span data-i18n="copy-btn">Copy NewMail Signature</span>
+                    <button id="clearBtn" class="btn btn-secondary" style="margin-top: 1rem; display: none;">
+                        <span data-i18n="clear-btn">🗑️ Clear</span>
                     </button>
-                    <div id="successMessage" class="success-message">
-                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                        </svg>
-                        <span data-i18n="success">Copied! Now paste it into NewMail</span>
-                    </div>
                 </div>
 
-                <div class="card">
-                    <div class="step-header">
-                        <div class="step-number">3</div>
-                        <h2 data-i18n="outlook-step3-title">Paste in Your NewMail Profile</h2>
-                    </div>
-                    <p class="instruction" data-i18n="outlook-step3-desc">Open your NewMail profile and paste the signature in the signature field</p>
-                    <div class="gif-container">
-                        <iframe src="https://www.tella.tv/video/vid_cmmxfbk7e007c04jrdiqs727c/embed?b=0&title=1&a=1&loop=1&t=0&muted=0&wt=0&o=1" 
-                                width="100%" 
-                                height="450" 
-                                frameborder="0" 
-                                allowfullscreen
-                                style="border-radius: 12px; border: 1px solid var(--border);">
-                        </iframe>
-                    </div>
+                <div id="convertedIndicator" class="converted-indicator">
+                    <span>✓</span>
+                    <span data-i18n="converted-message">Converted! Ready to copy.</span>
                 </div>
+
+                <div class="action-buttons">
+                    <button id="copyBtn" class="btn btn-primary" disabled>
+                        <span data-i18n="copy-btn">📋 Copy HTML to Clipboard</span>
+                    </button>
+                    
+                    <button id="downloadBtn" class="btn btn-secondary" disabled>
+                        <span data-i18n="download-btn">💾 Download HTML File</span>
+                    </button>
+                </div>
+
+                <div id="successMessage" class="success-message">
+                    <span data-i18n="success-message">✓ Copied! Now paste it into your NewMail signature field.</span>
+                </div>
+
+                <!-- Hidden textarea for the HTML output -->
+                <textarea id="htmlOutput" style="display: none;"></textarea>
             </div>
 
-            <!-- Gmail Tab -->
-            <div class="tab-content" id="gmail-content">
-                <div class="card">
-                    <div class="step-header">
-                        <div class="step-number">1</div>
-                        <h2 data-i18n="gmail-step1-title">Configure Your Gmail Signature</h2>
-                    </div>
-                    <p class="instruction" data-i18n="gmail-step1-desc">Follow these steps to sync your signature with NewMail:</p>
-                    <ol class="instruction-list" data-i18n="gmail-steps">
-                        <li>Go to Gmail > Settings > See all settings</li>
-                        <li>Click on the "General" tab</li>
-                        <li>Scroll to "Signature" section</li>
-                        <li>Select your preferred signature (should already be in Gmail)</li>
-                        <li>Check "Insert this signature before quoted text in replies"</li>
-                        <li>Save changes</li>
-                        <li>Test with a Smart Reply to verify</li>
-                    </ol>
-                    <div class="gif-container">
-                        <iframe src="https://www.tella.tv/video/configure-gmail-signature-to-match-newmail-2sw2/embed" 
-                                width="100%" 
-                                height="450" 
-                                frameborder="0" 
-                                allowfullscreen
-                                style="border-radius: 12px; border: 1px solid var(--border);">
-                        </iframe>
-                    </div>
+            <div class="card">
+                <div class="video-wrapper">
+                    <iframe src="https://www.tella.tv/video/vid_cmmxfbk7e007c04jrdiqs727c/embed" allowfullscreen></iframe>
                 </div>
+                <div class="step-header">
+                    <div class="step-number">3</div>
+                    <h2 data-i18n="step3-title">Paste in NewMail</h2>
+                </div>
+                <p class="instruction" data-i18n="step3-instruction">Go to your NewMail profile settings and paste the HTML into your signature field.</p>
+            </div>
+        </div>
 
-                <div class="card">
-                    <div class="step-header">
-                        <div class="step-number">2</div>
-                        <h2 data-i18n="gmail-step2-title">Important Note</h2>
-                    </div>
-                    <p class="instruction" data-i18n="gmail-step2-desc">If your signature appears stretched in the draft (like a landscape image), don't worry — it displays correctly once the email is sent. You can test with a colleague to confirm.</p>
+        <!-- Gmail Tab -->
+        <div id="gmail-content" class="tab-content">
+            <div class="card">
+                <div class="video-wrapper">
+                    <iframe src="https://www.tella.tv/video/configure-gmail-signature-to-match-newmail-2sw2/embed" allowfullscreen></iframe>
+                </div>
+                <div class="step-header">
+                    <div class="step-number">1</div>
+                    <h2 data-i18n="gmail-title">Configure Gmail Settings</h2>
+                </div>
+                <p class="instruction" data-i18n="gmail-instruction">Follow these steps to ensure your Gmail signature appears correctly in NewMail's Smart Reply drafts:</p>
+                
+                <ol class="instruction-list" data-i18n="gmail-steps"></ol>
+
+                <div class="important-note">
+                    <strong data-i18n="important">Important:</strong>
+                    <span data-i18n="gmail-note">If your signature image appears as a small grey landscape icon in the draft (Gmail's placeholder for images not yet loaded), don't worry — the signature displays correctly once the email is sent.</span>
                 </div>
             </div>
-        </main>
-
-        <footer>
-            <p data-i18n="footer">Built for <a href="https://newmail.ai" target="_blank">NewMail AI</a> users</p>
-        </footer>
+        </div>
     </div>
 
     <script>
-        // Translations
         const translations = {
             en: {
                 'title': 'Signature Manager',
-                'subtitle': "Manage your email signature for NewMail's AI drafts",
-                'tab-outlook': 'Outlook',
-                'tab-gmail': 'Gmail',
-                'outlook-step1-title': 'Get Your Signature',
-                'outlook-step1-desc': 'Go to Outlook > Settings > Signature. Select and copy the signature',
-                'outlook-step2-title': 'Paste Your Signature Here',
-                'outlook-step2-desc': "Paste your signature below and we'll convert it for NewMail",
-                'outlook-step3-title': 'Paste in Your NewMail Profile',
-                'outlook-step3-desc': 'Open your NewMail profile and paste the signature in the signature field',
-                'gmail-step1-title': 'Configure Your Gmail Signature',
-                'gmail-step1-desc': 'Follow these steps to sync your signature with NewMail:',
-                'gmail-step2-title': 'Important Note',
-                'gmail-step2-desc': "If your signature image appears as a small grey landscape icon in the draft (Gmail's placeholder for images not yet loaded), don't worry — the signature displays correctly once the email is sent. You can test with a colleague to confirm.",
-                'copy-btn': 'Copy NewMail Signature',
-                'success': 'Copied! Now paste it into NewMail',
-                'footer': 'Built for <a href="https://newmail.ai" target="_blank">NewMail AI</a> users'
+                'subtitle': 'Easy, private, and secure tools to ensure all your communications are branded and beautiful',
+                'privacy-badge': '🔒 All data stays local, nothing is saved',
+                'desktop-badge': '💻 Best experience on desktop',
+                'tab-outlook': 'Outlook Signature Converter',
+                'tab-gmail': 'Gmail Sync Configuration',
+                'step1-title': 'Get Your Outlook Signature',
+                'step1-instruction': 'In Outlook, go to your signature settings, select all the signature content including images and links, and copy it (Control + C on Windows, Command + C on Mac).',
+                'step2-title': 'Paste, Convert & Copy',
+                'step2-instruction': 'Paste your signature below. It will be automatically converted to clean, secure HTML ready to use in NewMail.',
+                'clear-btn': '🗑️ Clear',
+                'converted-message': 'Converted! Ready to copy.',
+                'step3-title': 'Paste in NewMail',
+                'step3-instruction': 'Go to your NewMail profile settings and paste the HTML into your signature field.',
+                'copy-btn': '📋 Copy HTML to Clipboard',
+                'download-btn': '💾 Download HTML File',
+                'success-message': '✓ Copied! Now paste it into your NewMail signature field.',
+                'empty-state-message': '👆 Paste your Outlook signature above to get started',
+                'gmail-title': 'Configure Gmail Settings',
+                'gmail-instruction': 'Follow these steps to ensure your Gmail signature appears correctly in NewMail\'s Smart Reply drafts:',
+                'important': 'Important:',
+                'gmail-note': 'If your signature image appears as a small grey landscape icon in the draft (Gmail\'s placeholder for images not yet loaded), don\'t worry — the signature displays correctly once the email is sent.'
             },
             fr: {
-                'title': 'Gestionnaire de Signature',
-                'subtitle': "Gérez votre signature email pour les brouillons IA de NewMail",
-                'tab-outlook': 'Outlook',
-                'tab-gmail': 'Gmail',
-                'outlook-step1-title': 'Obtenez Votre Signature',
-                'outlook-step1-desc': 'Allez dans Outlook > Paramètres > Signature. Sélectionnez et copiez la signature',
-                'outlook-step2-title': 'Collez Votre Signature Ici',
-                'outlook-step2-desc': 'Collez votre signature ci-dessous et nous la convertirons pour NewMail',
-                'outlook-step3-title': 'Collez dans Votre Profil NewMail',
-                'outlook-step3-desc': 'Ouvrez votre profil NewMail et collez la signature dans le champ signature',
-                'gmail-step1-title': 'Configurez Votre Signature Gmail',
-                'gmail-step1-desc': 'Suivez ces étapes pour synchroniser votre signature avec NewMail :',
-                'gmail-step2-title': 'Note Importante',
-                'gmail-step2-desc': "Si l'image de votre signature apparaît comme une petite icône paysage grise dans le brouillon (l'icône de Gmail pour les images non chargées), pas d'inquiétude — la signature s'affiche correctement une fois l'email envoyé. Vous pouvez faire le test avec un collègue.",
-                'copy-btn': 'Copier la Signature NewMail',
-                'success': 'Copié ! Collez-le maintenant dans NewMail',
-                'footer': 'Créé pour les utilisateurs de <a href="https://newmail.ai" target="_blank">NewMail AI</a>'
+                'title': 'Gestionnaire de signature',
+                'subtitle': 'Des outils simples, privés et sécurisés pour des communications professionnelles et à votre image',
+                'privacy-badge': '🔒 Toutes les données restent locales, rien n\'est sauvegardé',
+                'desktop-badge': '💻 Meilleure expérience sur ordinateur',
+                'tab-outlook': 'Convertisseur de signature Outlook',
+                'tab-gmail': 'Configuration de synchronisation Gmail',
+                'step1-title': 'Récupérez votre signature Outlook',
+                'step1-instruction': 'Dans Outlook, accédez aux paramètres de signature, sélectionnez tout le contenu de la signature y compris les images et les liens, et copiez-le (Control + C sur Windows, Command + C sur Mac).',
+                'step2-title': 'Collez, convertissez et copiez',
+                'step2-instruction': 'Collez votre signature ci-dessous. Elle sera automatiquement convertie en HTML propre et sécurisé, prêt à utiliser dans NewMail.',
+                'clear-btn': '🗑️ Effacer',
+                'converted-message': 'Converti ! Prêt à copier.',
+                'step3-title': 'Collez dans NewMail',
+                'step3-instruction': 'Accédez aux paramètres de votre profil NewMail et collez le HTML dans votre champ de signature.',
+                'copy-btn': '📋 Copier le HTML dans le presse-papiers',
+                'download-btn': '💾 Télécharger le fichier HTML',
+                'success-message': '✓ Copié ! Collez-le maintenant dans votre champ de signature NewMail.',
+                'empty-state-message': '👆 Collez votre signature Outlook ci-dessus pour commencer',
+                'gmail-title': 'Configurer les paramètres Gmail',
+                'gmail-instruction': 'Suivez ces étapes pour vous assurer que votre signature Gmail apparaît correctement dans les brouillons Smart Reply de NewMail :',
+                'important': 'Important :',
+                'gmail-note': 'Si l\'image de votre signature apparaît comme une petite icône de paysage grise dans le brouillon (espace réservé de Gmail pour les images non encore chargées), ne vous inquiétez pas — la signature s\'affiche correctement une fois l\'email envoyé.'
             }
         };
 
-        // Gmail steps translations (separate because they're in a list)
         const gmailSteps = {
             en: [
                 'Go to Gmail > Settings > See all settings',
-                'Click on the "General" tab',
-                'Scroll to "Signature" section',
+                'Click the "General" tab',
+                'Scroll down to the "Signature" section',
                 'Select your preferred signature (should already be in Gmail)',
                 'Check "Insert this signature before quoted text in replies"',
                 'Save changes',
@@ -587,7 +607,6 @@
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
                 if (key === 'gmail-steps') {
-                    // Handle Gmail steps list
                     const listItems = gmailSteps[lang];
                     el.innerHTML = listItems.map(step => `<li>${step}</li>`).join('');
                 } else if (translations[lang][key]) {
@@ -599,7 +618,6 @@
                 }
             });
             
-            // Update placeholder
             const pasteArea = document.getElementById('pasteArea');
             pasteArea.setAttribute('data-placeholder', 
                 lang === 'fr' ? 'Collez votre signature Outlook ici...' : 'Paste your Outlook signature here...'
@@ -624,11 +642,9 @@
             btn.addEventListener('click', () => {
                 const tab = btn.getAttribute('data-tab');
                 
-                // Update active tab button
                 document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 
-                // Show correct content
                 document.querySelectorAll('.tab-content').forEach(content => {
                     content.classList.remove('active');
                 });
@@ -648,13 +664,11 @@
             applyTranslations(currentLang);
         });
 
-        // Sanitize HTML to remove dangerous content
+        // Sanitize HTML
         function sanitizeHTML(html) {
-            // Create temporary container
             const temp = document.createElement('div');
             temp.innerHTML = html;
             
-            // Whitelist of safe tags
             const allowedTags = [
                 'A', 'ABBR', 'B', 'BR', 'CAPTION', 'CODE', 'DIV', 'EM', 'FONT',
                 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'HR', 'I', 'IMG', 'LI', 'OL',
@@ -662,7 +676,6 @@
                 'TBODY', 'TD', 'TFOOT', 'TH', 'THEAD', 'TR', 'U', 'UL'
             ];
             
-            // Whitelist of safe attributes
             const allowedAttrs = {
                 'A': ['href', 'title', 'target'],
                 'IMG': ['src', 'alt', 'width', 'height', 'title'],
@@ -675,53 +688,49 @@
                 'TABLE': ['border', 'cellpadding', 'cellspacing', 'width', 'style']
             };
             
-            // Recursively sanitize nodes
             function sanitizeNode(node) {
-                // Remove script tags and their content
                 if (node.tagName === 'SCRIPT') {
                     node.remove();
                     return;
                 }
                 
-                // Remove dangerous tags
                 if (!allowedTags.includes(node.tagName)) {
-                    // Keep text content but remove the tag
                     const textNode = document.createTextNode(node.textContent);
                     node.parentNode.replaceChild(textNode, node);
                     return;
                 }
                 
-                // Remove event handlers and dangerous attributes
                 const attrs = Array.from(node.attributes || []);
                 attrs.forEach(attr => {
                     const attrName = attr.name.toLowerCase();
                     
-                    // Remove all event handlers
                     if (attrName.startsWith('on')) {
                         node.removeAttribute(attr.name);
                         return;
                     }
                     
-                    // Check if attribute is allowed for this tag
                     const allowed = allowedAttrs[node.tagName];
                     if (!allowed || !allowed.includes(attrName)) {
                         node.removeAttribute(attr.name);
                         return;
                     }
                     
-                    // Sanitize href and src to prevent javascript: URLs
+                    // CRITICAL FIX: Preserve data:image URLs, remove whitespace
                     if (attrName === 'href' || attrName === 'src') {
-                        const value = attr.value.toLowerCase().trim();
-                        if (value.startsWith('javascript:') || value.startsWith('data:text/html')) {
+                        const value = attr.value.trim();
+                        const lowerValue = value.toLowerCase();
+                        if (lowerValue.startsWith('javascript:') || lowerValue.startsWith('data:text/html')) {
                             node.removeAttribute(attr.name);
                             return;
                         }
+                        // Remove whitespace from base64 strings
+                        if (lowerValue.startsWith('data:image')) {
+                            node.setAttribute(attr.name, value.replace(/\s/g, ''));
+                        }
                     }
                     
-                    // Sanitize style attribute to remove dangerous CSS
                     if (attrName === 'style') {
                         const value = attr.value.toLowerCase();
-                        // Remove dangerous CSS functions
                         if (value.includes('expression(') || 
                             value.includes('javascript:') || 
                             value.includes('import') ||
@@ -732,51 +741,94 @@
                     }
                 });
                 
-                // Recursively sanitize children
                 Array.from(node.children).forEach(child => sanitizeNode(child));
             }
             
-            // Sanitize all elements
             Array.from(temp.children).forEach(child => sanitizeNode(child));
             
             return temp.innerHTML;
         }
         
-        // Minify HTML
+        // CRITICAL FIX: Minify HTML while protecting base64
         function minifyHTML(html) {
-            return html
+            // Extract base64 data URLs and protect them
+            const base64Placeholder = [];
+            let protectedHTML = html.replace(/data:image\/[^"'\s>]+/gi, (match) => {
+                const index = base64Placeholder.length;
+                base64Placeholder.push(match);
+                return `__BASE64_PROTECTED_${index}__`;
+            });
+            
+            // Now safe to minify
+            protectedHTML = protectedHTML
                 .replace(/\n\s*\n/g, '\n')
                 .replace(/>\s+</g, '><')
                 .replace(/\s{2,}/g, ' ')
                 .trim();
+            
+            // Restore base64 strings
+            base64Placeholder.forEach((base64, index) => {
+                protectedHTML = protectedHTML.replace(`__BASE64_PROTECTED_${index}__`, base64);
+            });
+            
+            return protectedHTML;
         }
 
-        // Auto-convert on paste/input
+        // Main conversion
         const pasteArea = document.getElementById('pasteArea');
         const htmlOutput = document.getElementById('htmlOutput');
         const copyBtn = document.getElementById('copyBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const clearBtn = document.getElementById('clearBtn');
         const successMessage = document.getElementById('successMessage');
+        const convertedIndicator = document.getElementById('convertedIndicator');
 
         pasteArea.addEventListener('input', () => {
             if (pasteArea.innerHTML.trim()) {
-                // Sanitize first to remove dangerous content
                 const sanitized = sanitizeHTML(pasteArea.innerHTML);
-                // Then minify for clean output
                 const html = minifyHTML(sanitized);
                 htmlOutput.value = html;
                 copyBtn.disabled = false;
+                downloadBtn.disabled = false;
+                clearBtn.style.display = 'inline-flex';
                 successMessage.classList.remove('show');
+                
+                // Show converted indicator briefly
+                convertedIndicator.classList.add('show');
+                setTimeout(() => {
+                    convertedIndicator.classList.remove('show');
+                }, 2000);
             } else {
                 htmlOutput.value = '';
                 copyBtn.disabled = true;
+                downloadBtn.disabled = true;
+                clearBtn.style.display = 'none';
+                convertedIndicator.classList.remove('show');
             }
         });
 
-        // Copy to clipboard
+        // Clear button
+        clearBtn.addEventListener('click', () => {
+            pasteArea.innerHTML = '';
+            htmlOutput.value = '';
+            copyBtn.disabled = true;
+            downloadBtn.disabled = true;
+            clearBtn.style.display = 'none';
+            successMessage.classList.remove('show');
+            convertedIndicator.classList.remove('show');
+            pasteArea.focus();
+        });
+
+        // Copy to clipboard with better empty state handling
         copyBtn.addEventListener('click', () => {
-            if (!htmlOutput.value.trim()) return;
+            if (!htmlOutput.value.trim()) {
+                // Show empty state message
+                const emptyMsg = translations[currentLang]['empty-state-message'] || 
+                                '👆 Paste your Outlook signature above to get started';
+                alert(emptyMsg);
+                return;
+            }
             
-            // Create temporary textarea to copy from
             const temp = document.createElement('textarea');
             temp.value = htmlOutput.value;
             document.body.appendChild(temp);
@@ -791,7 +843,32 @@
             }, 3000);
         });
 
-        // Auto-focus paste area when Outlook tab is active
+        // Download HTML file
+        downloadBtn.addEventListener('click', () => {
+            if (!htmlOutput.value.trim()) {
+                const emptyMsg = translations[currentLang]['empty-state-message'] || 
+                                '👆 Paste your Outlook signature above to get started';
+                alert(emptyMsg);
+                return;
+            }
+            
+            const blob = new Blob([htmlOutput.value], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'newmail-signature.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            successMessage.classList.add('show');
+            
+            setTimeout(() => {
+                successMessage.classList.remove('show');
+            }, 3000);
+        });
+
         window.addEventListener('load', () => {
             if (document.getElementById('outlook-content').classList.contains('active')) {
                 pasteArea.focus();
