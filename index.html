@@ -442,14 +442,14 @@
         <!-- Outlook Tab -->
         <div id="outlook-content" class="tab-content active">
             <div class="card">
-                <div class="video-wrapper">
-                    <iframe src="https://www.tella.tv/video/vid_cmmxf3g5j006t04l5bn1f5fh3/embed" allowfullscreen></iframe>
-                </div>
                 <div class="step-header">
                     <div class="step-number">1</div>
                     <h2 data-i18n="step1-title">Get Your Outlook Signature</h2>
                 </div>
                 <p class="instruction" data-i18n="step1-instruction">In Outlook, go to your signature settings, select all the signature content including images and links, and copy it (Control + C on Windows, Command + C on Mac).</p>
+                <div class="video-wrapper">
+                    <iframe src="https://www.tella.tv/video/vid_cmmxf3g5j006t04l5bn1f5fh3/embed" allowfullscreen></iframe>
+                </div>
             </div>
 
             <div class="card">
@@ -474,6 +474,17 @@
                     <span data-i18n="converted-message">Converted! Ready to copy.</span>
                 </div>
 
+
+                <!-- Visual preview of the converted signature -->
+                <div id="previewSection" style="display: none; margin-top: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <strong style="color: var(--text); font-size: 0.875rem;">👁️ Preview — this is what your signature will look like:</strong>
+                        <button id="closePreview" style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.5rem;">×</button>
+                    </div>
+                    <div id="signaturePreview" style="padding: 1.25rem; background: #f5f5f5; border-radius: 8px; border: 1px solid var(--border); overflow: auto; max-height: 400px; color: #333333;"></div>
+                    <div style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-muted);">⚠️ <span data-i18n="preview-note">Some text may appear differently here than in an email client due to background color differences.</span></div>
+                </div>
+
                 <div class="action-buttons">
                     <button id="copyBtn" class="btn btn-primary" disabled>
                         <span data-i18n="copy-btn">📋 Copy HTML to Clipboard</span>
@@ -481,6 +492,10 @@
                     
                     <button id="downloadBtn" class="btn btn-secondary" disabled>
                         <span data-i18n="download-btn">💾 Download HTML File</span>
+                    </button>
+
+                    <button id="previewBtn" class="btn btn-secondary" disabled>
+                        <span data-i18n="preview-btn">👁️ Preview</span>
                     </button>
                 </div>
 
@@ -493,28 +508,28 @@
             </div>
 
             <div class="card">
-                <div class="video-wrapper">
-                    <iframe src="https://www.tella.tv/video/vid_cmmxfbk7e007c04jrdiqs727c/embed" allowfullscreen></iframe>
-                </div>
                 <div class="step-header">
                     <div class="step-number">3</div>
                     <h2 data-i18n="step3-title">Paste in NewMail</h2>
                 </div>
                 <p class="instruction" data-i18n="step3-instruction">Go to your NewMail profile settings and paste the HTML into your signature field.</p>
+                <div class="video-wrapper">
+                    <iframe src="https://www.tella.tv/video/vid_cmmxfbk7e007c04jrdiqs727c/embed" allowfullscreen></iframe>
+                </div>
             </div>
         </div>
 
         <!-- Gmail Tab -->
         <div id="gmail-content" class="tab-content">
             <div class="card">
-                <div class="video-wrapper">
-                    <iframe src="https://www.tella.tv/video/configure-gmail-signature-to-match-newmail-2sw2/embed" allowfullscreen></iframe>
-                </div>
                 <div class="step-header">
                     <div class="step-number">1</div>
                     <h2 data-i18n="gmail-title">Configure Gmail Settings</h2>
                 </div>
                 <p class="instruction" data-i18n="gmail-instruction">Follow these steps to ensure your Gmail signature appears correctly in NewMail's Smart Reply drafts:</p>
+                <div class="video-wrapper">
+                    <iframe src="https://www.tella.tv/video/configure-gmail-signature-to-match-newmail-2sw2/embed" allowfullscreen></iframe>
+                </div>
                 
                 <ol class="instruction-list" data-i18n="gmail-steps"></ol>
 
@@ -545,6 +560,8 @@
                 'step3-instruction': 'Go to your NewMail profile settings and paste the HTML into your signature field.',
                 'copy-btn': '📋 Copy HTML to Clipboard',
                 'download-btn': '💾 Download HTML File',
+                'preview-btn': '👁️ Preview',
+                'preview-note': 'Some text may appear differently here than in an email client due to background color differences.',
                 'success-message': '✓ Copied! Now paste it into your NewMail signature field.',
                 'empty-state-message': '👆 Paste your Outlook signature above to get started',
                 'gmail-title': 'Configure Gmail Settings',
@@ -569,6 +586,8 @@
                 'step3-instruction': 'Accédez aux paramètres de votre profil NewMail et collez le HTML dans votre champ de signature.',
                 'copy-btn': '📋 Copier le HTML dans le presse-papiers',
                 'download-btn': '💾 Télécharger le fichier HTML',
+                'preview-btn': '👁️ Aperçu',
+                'preview-note': 'Certains textes peuvent apparaître différemment ici que dans un client email en raison des différences de couleur de fond.',
                 'success-message': '✓ Copié ! Collez-le maintenant dans votre champ de signature NewMail.',
                 'empty-state-message': '👆 Collez votre signature Outlook ci-dessus pour commencer',
                 'gmail-title': 'Configurer les paramètres Gmail',
@@ -664,7 +683,51 @@
             applyTranslations(currentLang);
         });
 
-        // Sanitize HTML
+        // ============================================================
+        // STEP 1: Extract base64 from raw HTML string BEFORE DOM parsing.
+        // The browser's innerHTML round-trip can inject whitespace,
+        // line-break, or truncate very long attribute values. We pull
+        // them out first so the DOM never touches them.
+        // ============================================================
+        function protectBase64(html) {
+            const vault = [];
+            
+            // Match src="data:image/..." or src='data:image/...'
+            let protected_ = html.replace(
+                /(src\s*=\s*)(["'])(data:image\/[^"']*)\2/gi,
+                (full, prefix, quote, dataUrl) => {
+                    const index = vault.length;
+                    const cleanDataUrl = dataUrl.replace(/[\s\r\n]+/g, '');
+                    vault.push(cleanDataUrl);
+                    return `${prefix}${quote}__B64_${index}__${quote}`;
+                }
+            );
+            
+            // Also catch background(-image) with base64
+            protected_ = protected_.replace(
+                /(url\s*\(\s*)(["']?)(data:image\/[^"')]*)\2(\s*\))/gi,
+                (full, pre, quote, dataUrl, post) => {
+                    const index = vault.length;
+                    const cleanDataUrl = dataUrl.replace(/[\s\r\n]+/g, '');
+                    vault.push(cleanDataUrl);
+                    return `${pre}${quote}__B64_${index}__${quote}${post}`;
+                }
+            );
+            
+            return { html: protected_, vault };
+        }
+
+        function restoreBase64(html, vault) {
+            vault.forEach((dataUrl, index) => {
+                // Replace all occurrences (the DOM serializer shouldn't duplicate, but be safe)
+                html = html.split(`__B64_${index}__`).join(dataUrl);
+            });
+            return html;
+        }
+
+        // ============================================================
+        // STEP 2: DOM-based sanitization (runs on placeholder'd HTML)
+        // ============================================================
         function sanitizeHTML(html) {
             const temp = document.createElement('div');
             temp.innerHTML = html;
@@ -677,15 +740,19 @@
             ];
             
             const allowedAttrs = {
-                'A': ['href', 'title', 'target'],
-                'IMG': ['src', 'alt', 'width', 'height', 'title'],
+                'A': ['href', 'title', 'target', 'style'],
+                'IMG': ['src', 'alt', 'width', 'height', 'title', 'style'],
                 'FONT': ['color', 'face', 'size'],
                 'SPAN': ['style'],
                 'DIV': ['style'],
                 'P': ['style'],
-                'TD': ['colspan', 'rowspan', 'style'],
-                'TH': ['colspan', 'rowspan', 'style'],
-                'TABLE': ['border', 'cellpadding', 'cellspacing', 'width', 'style']
+                'TD': ['colspan', 'rowspan', 'style', 'width', 'height', 'valign', 'align'],
+                'TH': ['colspan', 'rowspan', 'style', 'width', 'height', 'valign', 'align'],
+                'TR': ['style', 'valign'],
+                'TABLE': ['border', 'cellpadding', 'cellspacing', 'width', 'height', 'style'],
+                'TBODY': ['style'],
+                'THEAD': ['style'],
+                'TFOOT': ['style']
             };
             
             function sanitizeNode(node) {
@@ -715,7 +782,6 @@
                         return;
                     }
                     
-                    // CRITICAL FIX: Preserve data:image URLs, remove whitespace
                     if (attrName === 'href' || attrName === 'src') {
                         const value = attr.value.trim();
                         const lowerValue = value.toLowerCase();
@@ -723,10 +789,7 @@
                             node.removeAttribute(attr.name);
                             return;
                         }
-                        // Remove whitespace from base64 strings
-                        if (lowerValue.startsWith('data:image')) {
-                            node.setAttribute(attr.name, value.replace(/\s/g, ''));
-                        }
+                        // Placeholders (__B64_N__) pass through safely here
                     }
                     
                     if (attrName === 'style') {
@@ -749,29 +812,50 @@
             return temp.innerHTML;
         }
         
-        // CRITICAL FIX: Minify HTML while protecting base64
+        // ============================================================
+        // STEP 3: Minify HTML (placeholders are short, safe strings)
+        // ============================================================
         function minifyHTML(html) {
-            // Extract base64 data URLs and protect them
-            const base64Placeholder = [];
-            let protectedHTML = html.replace(/data:image\/[^"'\s>]+/gi, (match) => {
-                const index = base64Placeholder.length;
-                base64Placeholder.push(match);
-                return `__BASE64_PROTECTED_${index}__`;
-            });
-            
-            // Now safe to minify
-            protectedHTML = protectedHTML
+            return html
                 .replace(/\n\s*\n/g, '\n')
                 .replace(/>\s+</g, '><')
                 .replace(/\s{2,}/g, ' ')
                 .trim();
+        }
+
+        // ============================================================
+        // STEP 4: Clean Outlook bloat to match CF WYSIWYG structure.
+        // Outlook pastes produce verbose styles that may trigger
+        // different processing in NewMail's backend.
+        // ============================================================
+        function cleanOutlookBloat(html) {
+            // 1. Replace &quot; with single quotes inside style attributes
+            //    style="font-family: &quot;Segoe UI&quot;" → style="font-family: 'Segoe UI'"
+            html = html.replace(/&quot;/g, "'");
             
-            // Restore base64 strings
-            base64Placeholder.forEach((base64, index) => {
-                protectedHTML = protectedHTML.replace(`__BASE64_PROTECTED_${index}__`, base64);
-            });
+            // 2. Remove direction: ltr (Outlook adds this everywhere, CF has none)
+            html = html.replace(/\s*direction:\s*ltr;\s*/gi, ' ');
             
-            return protectedHTML;
+            // 3. Convert rgb(r,g,b) to hex (CF uses hex, Outlook uses rgb)
+            html = html.replace(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/gi, 
+                (match, r, g, b) => {
+                    return '#' + [r, g, b].map(c => 
+                        parseInt(c).toString(16).padStart(2, '0')
+                    ).join('');
+                }
+            );
+            
+            // 4. Remove border-collapse and border-spacing (Outlook table bloat)
+            html = html.replace(/\s*border-collapse:\s*collapse;\s*/gi, ' ');
+            html = html.replace(/\s*border-spacing:\s*0px;\s*/gi, ' ');
+            
+            // 5. Clean up double spaces in style values left by removals
+            html = html.replace(/style="[\s;]+/g, 'style="');
+            html = html.replace(/;\s*;/g, ';');
+            html = html.replace(/;\s*"/g, '"');
+            html = html.replace(/style="\s*"/g, '');
+            
+            return html;
         }
 
         // Main conversion
@@ -782,16 +866,29 @@
         const clearBtn = document.getElementById('clearBtn');
         const successMessage = document.getElementById('successMessage');
         const convertedIndicator = document.getElementById('convertedIndicator');
+        const previewBtn = document.getElementById('previewBtn');
+        const previewSection = document.getElementById('previewSection');
+        const signaturePreview = document.getElementById('signaturePreview');
+        const closePreview = document.getElementById('closePreview');
 
         pasteArea.addEventListener('input', () => {
             if (pasteArea.innerHTML.trim()) {
-                const sanitized = sanitizeHTML(pasteArea.innerHTML);
-                const html = minifyHTML(sanitized);
+                const rawHTML = pasteArea.innerHTML;
+                
+                // Pipeline: protect base64 → sanitize → minify → clean bloat → restore
+                const { html: protectedHTML, vault } = protectBase64(rawHTML);
+                const sanitized = sanitizeHTML(protectedHTML);
+                const minified = minifyHTML(sanitized);
+                const cleaned = cleanOutlookBloat(minified);
+                const html = restoreBase64(cleaned, vault);
+                
                 htmlOutput.value = html;
                 copyBtn.disabled = false;
                 downloadBtn.disabled = false;
+                previewBtn.disabled = false;
                 clearBtn.style.display = 'inline-flex';
                 successMessage.classList.remove('show');
+                previewSection.style.display = 'none';
                 
                 // Show converted indicator briefly
                 convertedIndicator.classList.add('show');
@@ -802,9 +899,24 @@
                 htmlOutput.value = '';
                 copyBtn.disabled = true;
                 downloadBtn.disabled = true;
+                previewBtn.disabled = true;
                 clearBtn.style.display = 'none';
                 convertedIndicator.classList.remove('show');
+                previewSection.style.display = 'none';
             }
+        });
+
+        // Preview button — render the output HTML visually
+        previewBtn.addEventListener('click', () => {
+            if (!htmlOutput.value.trim()) return;
+            signaturePreview.innerHTML = htmlOutput.value;
+            previewSection.style.display = 'block';
+            previewSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        closePreview.addEventListener('click', () => {
+            previewSection.style.display = 'none';
+            signaturePreview.innerHTML = '';
         });
 
         // Clear button
@@ -813,9 +925,12 @@
             htmlOutput.value = '';
             copyBtn.disabled = true;
             downloadBtn.disabled = true;
+            previewBtn.disabled = true;
             clearBtn.style.display = 'none';
             successMessage.classList.remove('show');
             convertedIndicator.classList.remove('show');
+            previewSection.style.display = 'none';
+            signaturePreview.innerHTML = '';
             pasteArea.focus();
         });
 
