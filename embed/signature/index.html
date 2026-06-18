@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outlook signature → HTML for NewMail</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* Light theme (default) */
+        :root {
+            --primary: #3B82F6;
+            --primary-dark: #2563EB;
+            --bg: #ffffff;
+            --surface: #f8fafc;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --success: #10b981;
+        }
+
+        /* Dark theme — auto-follows the viewer's OS/browser preference… */
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #191919;            /* matches Notion's dark canvas */
+                --surface: #242424;
+                --paste-focus-bg: #2b2b2b;
+                --border: #383838;
+                --text: #e9e9e7;
+                --text-muted: #9b9a97;
+            }
+        }
+
+        /* …and ?theme=dark|light pins it regardless of OS (set on <html> by JS) */
+        :root[data-theme="dark"] {
+            --bg: #191919;
+            --surface: #242424;
+            --border: #383838;
+            --text: #e9e9e7;
+            --text-muted: #9b9a97;
+        }
+
+        html, body { height: 100%; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            /* Embed constraint: everything visible, page never scrolls */
+            overflow: hidden;
+            padding: 16px;
+        }
+
+        .wrap {
+            max-width: 700px;
+            margin: 0 auto;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .head { flex-shrink: 0; }
+
+        h1 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .instruction {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 2px;
+        }
+
+        /* Paste zone — always a light "email canvas" so pasted signatures
+           (which carry their own dark text colors) stay legible in any theme. */
+        #pasteArea {
+            flex: 1 1 auto;
+            min-height: 120px;
+            max-height: 200px;
+            padding: 12px 14px;
+            border: 2px dashed #cbd5e1;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.875rem;
+            line-height: 1.55;
+            color: #1f2937;
+            background: #ffffff;
+            overflow-y: auto;
+            transition: border-color 0.15s;
+        }
+
+        #pasteArea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        #pasteArea:empty:before {
+            content: attr(data-placeholder);
+            color: #94a3b8;
+        }
+
+        .actions {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+        }
+
+        .btn-primary {
+            flex: 1 1 auto;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.28);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(59, 130, 246, 0.38);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+            padding: 0.75rem 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .btn-ghost:hover:not(:disabled) { color: var(--text); }
+        .btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* Collapsible preview — hidden by default, internal scroll, never grows the page */
+        #previewSection {
+            flex-shrink: 1;
+            min-height: 0;
+            display: none;
+            flex-direction: column;
+        }
+
+        #previewSection.show { display: flex; }
+
+        .preview-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        #signaturePreview {
+            flex: 1 1 auto;
+            min-height: 60px;
+            max-height: 120px;
+            overflow: auto;
+            padding: 12px;
+            background: #f5f5f5;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: #333;
+        }
+
+        /* Toast confirmation */
+        #toast {
+            position: fixed;
+            left: 50%;
+            bottom: 18px;
+            transform: translateX(-50%) translateY(12px);
+            background: var(--success);
+            color: #fff;
+            padding: 0.6rem 1.1rem;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            z-index: 50;
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="head">
+            <h1 id="t-title">Outlook signature → HTML for NewMail</h1>
+            <p class="instruction" id="t-instruction">Collez votre signature ci-dessous, puis cliquez « Copier le HTML ».</p>
+        </div>
+
+        <div contenteditable="true" id="pasteArea" data-placeholder="Collez votre signature Outlook ici (Ctrl/Cmd + V)…"></div>
+
+        <div class="actions">
+            <button id="copyBtn" class="btn btn-primary" disabled>
+                <span id="t-copy">📋 Copier le HTML dans le presse-papier</span>
+            </button>
+            <button id="previewBtn" class="btn btn-ghost" disabled>
+                <span id="t-preview">👁️ Aperçu</span>
+            </button>
+        </div>
+
+        <div id="previewSection">
+            <div class="preview-label" id="t-preview-label">Aperçu — rendu approximatif de votre signature :</div>
+            <div id="signaturePreview"></div>
+        </div>
+    </div>
+
+    <div id="toast"><span id="t-toast">HTML copié ✓</span></div>
+
+    <script>
+        // ---- Lightweight i18n (auto-detect, no toggle to stay compact) ----
+        const I18N = {
+            fr: {
+                title: 'Signature Outlook → HTML pour NewMail',
+                instruction: 'Collez votre signature ci-dessous, puis cliquez « Copier le HTML ».',
+                copy: '📋 Copier le HTML dans le presse-papier',
+                preview: '👁️ Aperçu',
+                previewHide: '👁️ Masquer',
+                previewLabel: 'Aperçu — rendu approximatif de votre signature :',
+                placeholder: 'Collez votre signature Outlook ici (Ctrl/Cmd + V)…',
+                toast: 'HTML copié ✓'
+            },
+            en: {
+                title: 'Outlook signature → HTML for NewMail',
+                instruction: 'Paste your signature below, then click “Copy HTML”.',
+                copy: '📋 Copy HTML to clipboard',
+                preview: '👁️ Preview',
+                previewHide: '👁️ Hide',
+                previewLabel: 'Preview — approximate rendering of your signature:',
+                placeholder: 'Paste your Outlook signature here (Ctrl/Cmd + V)…',
+                toast: 'HTML copied ✓'
+            }
+        };
+        const params = new URLSearchParams(location.search);
+
+        // Theme: ?theme=dark|light pins it; otherwise CSS prefers-color-scheme decides.
+        const urlTheme = params.get('theme');
+        if (urlTheme === 'dark' || urlTheme === 'light') {
+            document.documentElement.setAttribute('data-theme', urlTheme);
+        }
+
+        // Language: ?lang=fr|en wins (so the Notion embed URL can pin a locale),
+        // otherwise fall back to the viewer's browser language.
+        const urlLang = params.get('lang');
+        const lang = (urlLang === 'fr' || urlLang === 'en')
+            ? urlLang
+            : (navigator.language && navigator.language.startsWith('fr') ? 'fr' : 'en');
+        const T = I18N[lang];
+        document.documentElement.lang = lang;
+        document.title = T.title;
+        document.getElementById('t-title').textContent = T.title;
+        document.getElementById('t-instruction').textContent = T.instruction;
+        document.getElementById('t-copy').textContent = T.copy;
+        document.getElementById('t-preview').textContent = T.preview;
+        document.getElementById('t-preview-label').textContent = T.previewLabel;
+        document.getElementById('t-toast').textContent = T.toast;
+        document.getElementById('pasteArea').setAttribute('data-placeholder', T.placeholder);
+
+        // ============================================================
+        // Cleaning pipeline — identical to the full Signature Manager
+        // so the output HTML is the same as the main app.
+        // ============================================================
+
+        // STEP 1: protect base64 data URLs before any DOM round-trip
+        function protectBase64(html) {
+            const vault = [];
+            let out = html.replace(
+                /(src\s*=\s*)(["'])(data:image\/[^"']*)\2/gi,
+                (full, prefix, quote, dataUrl) => {
+                    const index = vault.length;
+                    vault.push(dataUrl.replace(/[\s\r\n]+/g, ''));
+                    return `${prefix}${quote}__B64_${index}__${quote}`;
+                }
+            );
+            out = out.replace(
+                /(url\s*\(\s*)(["']?)(data:image\/[^"')]*)\2(\s*\))/gi,
+                (full, pre, quote, dataUrl, post) => {
+                    const index = vault.length;
+                    vault.push(dataUrl.replace(/[\s\r\n]+/g, ''));
+                    return `${pre}${quote}__B64_${index}__${quote}${post}`;
+                }
+            );
+            return { html: out, vault };
+        }
+
+        function restoreBase64(html, vault) {
+            vault.forEach((dataUrl, index) => {
+                html = html.split(`__B64_${index}__`).join(dataUrl);
+            });
+            return html;
+        }
+
+        // STEP 2: DOM-based sanitization (whitelist tags + attrs)
+        function sanitizeHTML(html) {
+            const temp = document.createElement('div');
+            temp.innerHTML = html;
+
+            const allowedTags = [
+                'A', 'ABBR', 'B', 'BR', 'CAPTION', 'CODE', 'DIV', 'EM', 'FONT',
+                'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'HR', 'I', 'IMG', 'LI', 'OL',
+                'P', 'PRE', 'SMALL', 'SPAN', 'STRONG', 'SUB', 'SUP', 'TABLE',
+                'TBODY', 'TD', 'TFOOT', 'TH', 'THEAD', 'TR', 'U', 'UL'
+            ];
+
+            const allowedAttrs = {
+                'A': ['href', 'title', 'target', 'style'],
+                'IMG': ['src', 'alt', 'width', 'height', 'title', 'style'],
+                'FONT': ['color', 'face', 'size'],
+                'SPAN': ['style'],
+                'DIV': ['style'],
+                'P': ['style'],
+                'TD': ['colspan', 'rowspan', 'style', 'width', 'height', 'valign', 'align'],
+                'TH': ['colspan', 'rowspan', 'style', 'width', 'height', 'valign', 'align'],
+                'TR': ['style', 'valign'],
+                'TABLE': ['border', 'cellpadding', 'cellspacing', 'width', 'height', 'style'],
+                'TBODY': ['style'],
+                'THEAD': ['style'],
+                'TFOOT': ['style']
+            };
+
+            function sanitizeNode(node) {
+                if (node.tagName === 'SCRIPT') { node.remove(); return; }
+
+                if (!allowedTags.includes(node.tagName)) {
+                    const textNode = document.createTextNode(node.textContent);
+                    node.parentNode.replaceChild(textNode, node);
+                    return;
+                }
+
+                const attrs = Array.from(node.attributes || []);
+                attrs.forEach(attr => {
+                    const attrName = attr.name.toLowerCase();
+
+                    if (attrName.startsWith('on')) { node.removeAttribute(attr.name); return; }
+
+                    const allowed = allowedAttrs[node.tagName];
+                    if (!allowed || !allowed.includes(attrName)) {
+                        node.removeAttribute(attr.name);
+                        return;
+                    }
+
+                    if (attrName === 'href' || attrName === 'src') {
+                        const value = attr.value.trim().toLowerCase();
+                        if (value.startsWith('javascript:') || value.startsWith('data:text/html')) {
+                            node.removeAttribute(attr.name);
+                            return;
+                        }
+                    }
+
+                    if (attrName === 'style') {
+                        const value = attr.value.toLowerCase();
+                        if (value.includes('expression(') ||
+                            value.includes('javascript:') ||
+                            value.includes('import') ||
+                            value.includes('behavior:')) {
+                            node.removeAttribute(attr.name);
+                            return;
+                        }
+                    }
+                });
+
+                Array.from(node.children).forEach(child => sanitizeNode(child));
+            }
+
+            Array.from(temp.children).forEach(child => sanitizeNode(child));
+            return temp.innerHTML;
+        }
+
+        // STEP 3: minify
+        function minifyHTML(html) {
+            return html
+                .replace(/\n\s*\n/g, '\n')
+                .replace(/>\s+</g, '><')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+        }
+
+        // STEP 4: strip Outlook/Word bloat
+        function cleanOutlookBloat(html) {
+            // Drop HTML comments, incl. Word's conditional comments (<!--[if ...]>...<![endif]-->)
+            html = html.replace(/<!--[\s\S]*?-->/g, '');
+            // Drop leftover mso-* declarations inside style="" (e.g. mso-fareast-language: EN-US;)
+            html = html.replace(/mso-[\w-]+\s*:\s*[^;"']*;?/gi, '');
+            html = html.replace(/&quot;/g, "'");
+            html = html.replace(/\s*direction:\s*ltr;\s*/gi, ' ');
+            html = html.replace(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/gi,
+                (match, r, g, b) => '#' + [r, g, b].map(c => parseInt(c).toString(16).padStart(2, '0')).join(''));
+            html = html.replace(/\s*border-collapse:\s*collapse;\s*/gi, ' ');
+            html = html.replace(/\s*border-spacing:\s*0px;\s*/gi, ' ');
+            html = html.replace(/style="[\s;]+/g, 'style="');
+            html = html.replace(/;\s*;/g, ';');
+            html = html.replace(/;\s*"/g, '"');
+            html = html.replace(/style="\s*"/g, '');
+            return html;
+        }
+
+        function convert(rawHTML) {
+            const { html: protectedHTML, vault } = protectBase64(rawHTML);
+            const sanitized = sanitizeHTML(protectedHTML);
+            const minified = minifyHTML(sanitized);
+            const cleaned = cleanOutlookBloat(minified);
+            return restoreBase64(cleaned, vault);
+        }
+
+        // ---- Wiring ----
+        const pasteArea = document.getElementById('pasteArea');
+        const copyBtn = document.getElementById('copyBtn');
+        const previewBtn = document.getElementById('previewBtn');
+        const previewSection = document.getElementById('previewSection');
+        const signaturePreview = document.getElementById('signaturePreview');
+        const toast = document.getElementById('toast');
+        let outputHTML = '';
+        let toastTimer = null;
+
+        function showToast() {
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        pasteArea.addEventListener('input', () => {
+            if (pasteArea.innerHTML.trim()) {
+                outputHTML = convert(pasteArea.innerHTML);
+                copyBtn.disabled = false;
+                previewBtn.disabled = false;
+                if (previewSection.classList.contains('show')) {
+                    signaturePreview.innerHTML = outputHTML;
+                }
+            } else {
+                outputHTML = '';
+                copyBtn.disabled = true;
+                previewBtn.disabled = true;
+                previewSection.classList.remove('show');
+                document.getElementById('t-preview').textContent = T.preview;
+            }
+        });
+
+        previewBtn.addEventListener('click', () => {
+            if (!outputHTML.trim()) return;
+            const open = previewSection.classList.toggle('show');
+            document.getElementById('t-preview').textContent = open ? T.previewHide : T.preview;
+            if (open) signaturePreview.innerHTML = outputHTML;
+        });
+
+        async function copyHTML() {
+            if (!outputHTML.trim()) return;
+            try {
+                await navigator.clipboard.writeText(outputHTML);
+            } catch (e) {
+                // Fallback for iframes / older browsers
+                const temp = document.createElement('textarea');
+                temp.value = outputHTML;
+                temp.style.position = 'fixed';
+                temp.style.opacity = '0';
+                document.body.appendChild(temp);
+                temp.select();
+                try { document.execCommand('copy'); } catch (_) {}
+                document.body.removeChild(temp);
+            }
+            showToast();
+        }
+
+        copyBtn.addEventListener('click', copyHTML);
+
+        window.addEventListener('load', () => pasteArea.focus());
+    </script>
+</body>
+</html>
