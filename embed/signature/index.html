@@ -41,22 +41,21 @@
             --text-muted: #9b9a97;
         }
 
-        html, body { height: 100%; }
-
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             background: var(--bg);
             color: var(--text);
             line-height: 1.5;
-            /* Embed constraint: everything visible, page never scrolls */
-            overflow: hidden;
+            /* Notion controls the iframe height; size to content and let the
+               iframe scroll only if it's shorter than the content (never clip). */
+            overflow-x: hidden;
+            overflow-y: auto;
             padding: 16px;
         }
 
         .wrap {
             max-width: 700px;
             margin: 0 auto;
-            height: 100%;
             display: flex;
             flex-direction: column;
             gap: 12px;
@@ -79,9 +78,8 @@
         /* Paste zone — always a light "email canvas" so pasted signatures
            (which carry their own dark text colors) stay legible in any theme. */
         #pasteArea {
-            flex: 1 1 auto;
-            min-height: 120px;
-            max-height: 200px;
+            flex: 0 0 auto;
+            height: 170px;
             padding: 12px 14px;
             border: 2px dashed #cbd5e1;
             border-radius: 10px;
@@ -338,14 +336,60 @@
                 'SPAN': ['style'],
                 'DIV': ['style'],
                 'P': ['style'],
-                'TD': ['colspan', 'rowspan', 'style', 'width', 'height', 'valign', 'align'],
-                'TH': ['colspan', 'rowspan', 'style', 'width', 'height', 'valign', 'align'],
-                'TR': ['style', 'valign'],
-                'TABLE': ['border', 'cellpadding', 'cellspacing', 'width', 'height', 'style'],
+                'TD': ['colspan', 'rowspan', 'style', 'width', 'height', 'valign', 'align', 'bgcolor'],
+                'TH': ['colspan', 'rowspan', 'style', 'width', 'height', 'valign', 'align', 'bgcolor'],
+                'TR': ['style', 'valign', 'bgcolor'],
+                'TABLE': ['border', 'cellpadding', 'cellspacing', 'width', 'height', 'style', 'bgcolor'],
                 'TBODY': ['style'],
                 'THEAD': ['style'],
                 'TFOOT': ['style']
             };
+
+            // --- Dark-mode-Outlook fix ---------------------------------------
+            // Outlook in dark mode exports signature text as white (color:#fff).
+            // Emails render on a light background, so white body text is almost
+            // always a dark-mode artifact → invisible. Strip near-white text
+            // colors UNLESS the element (or an ancestor) sets a real, non-white
+            // background (a colored banner/button where white text is intended).
+            function parseColor(str) {
+                if (!str) return null;
+                str = String(str).trim().toLowerCase();
+                if (str === 'white') return { r: 255, g: 255, b: 255, a: 1 };
+                if (str === 'transparent') return { r: 0, g: 0, b: 0, a: 0 };
+                let m = str.match(/^#([0-9a-f]{3})$/);
+                if (m) { const h = m[1]; return { r: parseInt(h[0] + h[0], 16), g: parseInt(h[1] + h[1], 16), b: parseInt(h[2] + h[2], 16), a: 1 }; }
+                m = str.match(/^#([0-9a-f]{6})$/);
+                if (m) { const h = m[1]; return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16), a: 1 }; }
+                m = str.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)/);
+                if (m) return { r: +m[1], g: +m[2], b: +m[3], a: m[4] !== undefined ? +m[4] : 1 };
+                return null;
+            }
+            function isNearWhite(c) { return !!c && c.a !== 0 && c.r >= 230 && c.g >= 230 && c.b >= 230; }
+            function hasColoredBackground(el) {
+                let cur = el;
+                while (cur && cur !== temp) {
+                    if (cur.style) {
+                        const c = parseColor(cur.style.backgroundColor) || parseColor(cur.style.background);
+                        if (c && c.a !== 0 && !isNearWhite(c)) return true;
+                    }
+                    const bgAttr = cur.getAttribute && cur.getAttribute('bgcolor');
+                    const ca = parseColor(bgAttr);
+                    if (ca && ca.a !== 0 && !isNearWhite(ca)) return true;
+                    cur = cur.parentElement;
+                }
+                return false;
+            }
+            function neutralizeWhiteText(node) {
+                if (node.style && isNearWhite(parseColor(node.style.color)) && !hasColoredBackground(node)) {
+                    node.style.removeProperty('color');
+                }
+                if (node.tagName === 'FONT') {
+                    const fc = node.getAttribute('color');
+                    if (isNearWhite(parseColor(fc)) && !hasColoredBackground(node)) {
+                        node.removeAttribute('color');
+                    }
+                }
+            }
 
             function sanitizeNode(node) {
                 if (node.tagName === 'SCRIPT') { node.remove(); return; }
@@ -387,6 +431,8 @@
                         }
                     }
                 });
+
+                neutralizeWhiteText(node);
 
                 Array.from(node.children).forEach(child => sanitizeNode(child));
             }
@@ -447,7 +493,7 @@
             toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
         }
 
-        pasteArea.addEventListener('input', () => {
+        function refresh() {
             if (pasteArea.innerHTML.trim()) {
                 outputHTML = convert(pasteArea.innerHTML);
                 copyBtn.disabled = false;
@@ -462,6 +508,20 @@
                 previewSection.classList.remove('show');
                 document.getElementById('t-preview').textContent = T.preview;
             }
+        }
+
+        pasteArea.addEventListener('input', refresh);
+
+        // On paste: let the browser insert (it strips <style>/<script>/<head>),
+        // then rewrite the box with the cleaned HTML so what you SEE matches what
+        // gets copied — and dark-mode-Outlook white text becomes visible.
+        pasteArea.addEventListener('paste', () => {
+            setTimeout(() => {
+                if (pasteArea.innerHTML.trim()) {
+                    pasteArea.innerHTML = convert(pasteArea.innerHTML);
+                }
+                refresh();
+            }, 0);
         });
 
         previewBtn.addEventListener('click', () => {
@@ -491,7 +551,9 @@
 
         copyBtn.addEventListener('click', copyHTML);
 
-        window.addEventListener('load', () => pasteArea.focus());
+        // NOTE: no autofocus on load — focusing an element inside an embedded
+        // iframe makes the browser scroll the parent (Notion) page down to the
+        // embed ("page jump"). The user clicks into the box when ready.
     </script>
 </body>
 </html>
